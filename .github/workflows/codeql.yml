@@ -38,6 +38,7 @@ jobs:
       matrix:
         include:
           - language: go
+            # The analyze action runs the Go autobuilder during extraction in this mode.
             build-mode: autobuild
           - language: javascript-typescript
             build-mode: none
