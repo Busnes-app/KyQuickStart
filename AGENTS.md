@@ -531,7 +531,9 @@ edge compatibility: `docs/redirect.md`.
   `<app>.pre-upgrade-backup`): a `kyquickstart backup` snapshot on Docker, a verified copy of each
   claim into `pre-upgrade-<from>-vol-<name>` on Kubernetes (`internal/kube/preupgrade.go`), whose
   new claims a pod mounts before the app stops, so storage without room fails with the app
-  running. `prune-copies APP` deletes copies from versions older than the installed one after a
+  running. The verifier checks contents, file sizes, modes, ownership, modification times
+  (except symlinks), and symlink targets, not filesystem-specific directory sizes.
+  `prune-copies APP` deletes copies from versions older than the installed one after a
   typed confirmation, never the app's `vol-<name>` claims. It is
   `backup_required` where neither can run (no destination, named volumes, a root app on
   Kubernetes); any other upgrade needs an explicit, recorded acknowledgement. The manifest's `upgrade.note` is printed and recorded with it.
@@ -762,7 +764,8 @@ calls and kind nodes must carry their own explicit bounds.
   and keep-18 ways out, a dump beside a live 17, the `upgrade-from-17` clean-up, rerun and a fresh claim.
 - CI's `e2e (kube-cluster-upgrade)` shard: `TestKubernetesIdentityDatabaseClusterUpgrade`
   (three kind workers, the catalog's KyIdentity and CloudNativePG) installs on a 17 `Cluster`,
-  seeds rows and a password role, applies this release (rows, the role's password over the
+  seeds rows and a password role, and creates and drops tables to grow the relation directory
+  on ext4. It applies this release (rows, the role's password over the
   network and a wrong one refused, a session made on 17, three verified copies, an idle second
   apply), then goes back to 17 from the primary's copy by the documented steps.
 - `make workflow-lint`: needs Docker (CI runs it in `vulncheck`); actionlint v1.7.12 on every

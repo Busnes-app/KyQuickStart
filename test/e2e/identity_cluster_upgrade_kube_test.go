@@ -114,6 +114,13 @@ func TestKubernetesIdentityDatabaseClusterUpgrade(t *testing.T) {
 		t.Fatalf("installed on PostgreSQL %s", v)
 	}
 	r.sql("create table upgrade_check(n int primary key, s text collate \"C\"); insert into upgrade_check select g, md5(g::text) from generate_series(1, 1000) g; create role reader login password 'reader-pw'; grant select on upgrade_check to reader")
+	// ext4 retains directory blocks after PostgreSQL removes the relation files.
+	r.sql(`create schema copy_growth;
+		do $$ begin
+			for i in 1..512 loop execute 'create table copy_growth.t' || i || ' (n int)'; end loop;
+		end $$`)
+	r.sql("set client_min_messages = warning; drop schema copy_growth cascade")
+	r.sql("checkpoint")
 	pods := r.pods()
 	password := string(r.secret("kyq-replica-keys")["bootstrap-admin-pass"])
 	session := r.signIn(pods[0], password)

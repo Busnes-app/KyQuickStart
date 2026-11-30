@@ -893,10 +893,11 @@ before anything else of KyIdentity changes:
 2. **Hibernate.** The `Cluster` is hibernated (CloudNativePG's declarative hibernation, a clean
    shutdown) and apply waits until no instance pod runs. Sign-in stops from here until step 4.
 3. **Copy and verify.** One pod per instance, as the instances' own user (uid 26), copies
-   `pgdata/` of each claim into its copy and compares contents, modes, owners,
-   sizes and times with the original, as other apps' pre-upgrade copies do
-   ([Managing apps](#managing-apps)). Anything that fails from step 2 on, a copy that fails or
-   does not fit included, wakes the `Cluster` on its PostgreSQL 17 image, unchanged, and apply
+   `pgdata/` of each claim into its copy and checks contents, modes, ownership,
+   file sizes, modification times (except symlinks), and symlink targets, as for other apps'
+   pre-upgrade copies ([Managing apps](#managing-apps)). Directory sizes are not compared:
+   they depend on how the filesystem stores the entries. A failed copy, lack of space, or any
+   other failure at this point wakes the `Cluster` on its PostgreSQL 17 image, unchanged. Apply
    fails with the reason and the list of copies. Fix the cause and apply again; the next run
    makes new copies beside the earlier ones, which stay until you delete them. Each copy's
    `kyquickstart/instance-role` is the instance's role as the `Cluster` stopped, so a
