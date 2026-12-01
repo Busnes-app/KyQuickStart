@@ -24,8 +24,8 @@ import (
 const copiedAnnotation = "kyquickstart/pre-upgrade"
 
 // copyCommand copies each name:dir argument's dir (mounted at /src/name) into dir of its copy
-// claim (at /dst/name), replacing what an interrupted run left, then compares contents, modes,
-// owners, sizes, times and link targets with the original. A link's own time is left out:
+// claim (at /dst/name), replacing what an interrupted run left, then compares contents and
+// metadata. Directory sizes depend on the filesystem's layout. A link's own time is left out:
 // BusyBox cp -a does not keep it.
 const copyCommand = `exec 2>&1
 for v in "$@"; do
@@ -35,7 +35,13 @@ for v in "$@"; do
   mkdir -m 700 "$d"
   cp -a "$s/." "$d/"
   diff -r "$s" "$d" >/dev/null || { echo "$n: copied contents differ from the original"; exit 1; }
-  l() { (cd "$1" && { find . ! -type l -exec stat -c '%n %f %u %g %s %Y' {} +; find . -type l -exec stat -c '%n %u %g %N' {} +; } | sort) > "$2"; }
+  l() (
+    set -o pipefail
+    cd "$1" && find . \
+      -type d -exec stat -c '%n %f %u %g %Y' {} + -o \
+      -type l -exec stat -c '%n %u %g %N' {} + -o \
+      -exec stat -c '%n %f %u %g %s %Y' {} + | sort
+  ) > "$2"
   l "$s" /tmp/src; l "$d" /tmp/dst
   cmp -s /tmp/src /tmp/dst || { echo "$n: copied modes, owners or times differ from the original:"; diff /tmp/src /tmp/dst | grep '^[-+][^-+]' | head -10; exit 1; }
 done`
