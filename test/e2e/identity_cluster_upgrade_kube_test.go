@@ -68,7 +68,7 @@ func TestKubernetesIdentityDatabaseClusterUpgrade(t *testing.T) {
 			t.Logf("logs:\n%s", r.logs())
 			t.Logf("cluster:\n%s", kubectl("", "-n", replicaNS, "get", "cluster,pods,pvc,jobs", "-o", "wide"))
 			t.Logf("describe:\n%s", kubectl("", "-n", replicaNS, "describe", "cluster", "database"))
-			t.Logf("operator:\n%s", kubectl("", "-n", operatorNS, "logs", "deploy/cnpg-controller-manager", "--tail", "80"))
+			t.Logf("operator:\n%s", kubectl("", "-n", operatorNS, "logs", "deploy/app", "--tail", "80"))
 		}
 	})
 	op := kube.App{Name: "cloudnative-pg", Client: connected, Catalog: cat["cloudnative-pg"], ReleaseSet: "e2e", Redact: &engine.Redactor{}}
