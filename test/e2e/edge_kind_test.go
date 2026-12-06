@@ -576,7 +576,7 @@ func TestKubernetesNginxEdgeFailover(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	loop := `i=0; fail=0; while [ $i -lt 150 ]; do c=$(curl -sk -o /dev/null -w '%{http_code}' -m 3 --resolve hello.example.test:443:` + clusterIP.Spec.ClusterIP + ` https://hello.example.test/); [ "$c" = 200 ] || fail=$((fail+1)); i=$((i+1)); sleep 0.1; done; echo "$i $fail"`
+	loop := `i=0; fail=0; errs=""; while [ $i -lt 150 ]; do c=$(curl -sk -o /dev/null -w '%{http_code}' -m 3 --resolve hello.example.test:443:` + clusterIP.Spec.ClusterIP + ` https://hello.example.test/); rc=$?; if [ "$c" != 200 ]; then fail=$((fail+1)); [ ${#errs} -lt 120 ] && errs="$errs $i:$c/$rc"; fi; i=$((i+1)); sleep 0.1; done; echo "$i $fail$errs"`
 	// From the node that stays, whose own address the route allows as a pod-network client.
 	st.Edges[0].AllowCIDRs = append(st.Edges[0].AllowCIDRs, ip(stays)+"/32")
 	save()
@@ -607,7 +607,7 @@ func TestKubernetesNginxEdgeFailover(t *testing.T) {
 	// 2. A node is lost outright. The other node's pod serves throughout.
 	go func() {
 		b, _ := exec.Command("docker", "exec", client, "sh", "-c",
-			`i=0; fail=0; while [ $i -lt 120 ]; do c=$(curl -sk -o /dev/null -w '%{http_code}' -m 3 --resolve hello.example.test:30443:`+ip(stays)+` https://hello.example.test:30443/); [ "$c" = 200 ] || fail=$((fail+1)); i=$((i+1)); sleep 0.5; done; echo "$i $fail"`).Output()
+			`i=0; fail=0; errs=""; while [ $i -lt 120 ]; do c=$(curl -sk -o /dev/null -w '%{http_code}' -m 3 --resolve hello.example.test:30443:`+ip(stays)+` https://hello.example.test:30443/); rc=$?; if [ "$c" != 200 ]; then fail=$((fail+1)); [ ${#errs} -lt 120 ] && errs="$errs $i:$c/$rc"; fi; i=$((i+1)); sleep 0.5; done; echo "$i $fail$errs"`).Output()
 		result <- strings.TrimSpace(string(b))
 	}()
 	time.Sleep(2 * time.Second)

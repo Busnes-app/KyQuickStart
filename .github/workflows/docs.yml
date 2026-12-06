@@ -36,4 +36,5 @@ jobs:
         with:
           name: documentation-book
           path: docs/book/
+          retention-days: 7
           if-no-files-found: error
