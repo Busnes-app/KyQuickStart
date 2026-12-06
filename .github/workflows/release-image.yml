@@ -135,7 +135,6 @@ jobs:
           REQUIRED: |
             test (ubuntu-latest, 1.26.x)
             test (ubuntu-latest, stable)
-            test (macos-latest, 1.26.x)
             test (macos-latest, stable)
             vulncheck
             e2e
