@@ -5,7 +5,7 @@ go 1.26.6
 toolchain go1.26.12
 
 require (
-	github.com/Busnes-app/ky-primitives v0.13.1
+	github.com/Busnes-app/ky-primitives v0.14.0
 	github.com/google/uuid v1.6.0
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/term v0.48.0
